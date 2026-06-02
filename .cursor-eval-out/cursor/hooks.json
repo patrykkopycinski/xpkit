@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "command": "scripts/check-destructive.sh",
+        "matcher": "Write|Edit"
+      }
+    ]
+  }
+}

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>xpkit — Cross-Platform Plugin Transpiler</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --fg: #c9d1d9;
+            --accent: #58a6ff;
+            --accent2: #3fb950;
+            --accent3: #f78166;
+            --muted: #8b949e;
+            --border: #30363d;
+            --card: #161b22;
+        }
+        * { box-sizing: border-box; margin: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.6;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+        nav {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        nav .container { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+        .nav-links a { color: var(--muted); text-decoration: none; margin-left: 1.5rem; transition: color .2s; }
+        .nav-links a:hover { color: var(--fg); }
+
+        .hero { padding: 5rem 0 3rem; text-align: center; }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 1rem; }
+        .hero h1 span { color: var(--accent); }
+        .hero p.lead { font-size: 1.25rem; color: var(--muted); max-width: 600px; margin: 0 auto 2rem; }
+        .hero .badges { margin: 2rem 0; }
+        .badge {
+            display: inline-block;
+            padding: .5rem 1rem;
+            border-radius: 999px;
+            font-size: .875rem;
+            font-weight: 600;
+            margin: .25rem;
+        }
+        .badge-cursor { background: #1f6feb20; color: #58a6ff; border: 1px solid #1f6feb40; }
+        .badge-claude { background: #3fb95020; color: #3fb950; border: 1px solid #3fb95040; }
+        .badge-hermes { background: #f7816620; color: #f78166; border: 1px solid #f7816640; }
+        .badge-pi { background: #d2a8ff20; color: #d2a8ff; border: 1px solid #d2a8ff40; }
+
+        .cta {
+            display: inline-flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .btn {
+            padding: .75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all .2s;
+        }
+        .btn-primary { background: var(--accent); color: var(--bg); }
+        .btn-primary:hover { filter: brightness(1.1); }
+        .btn-secondary { border: 1px solid var(--border); color: var(--fg); }
+        .btn-secondary:hover { border-color: var(--muted); }
+
+        .section { padding: 4rem 0; }
+        .section h2 { font-size: 2rem; margin-bottom: 1.5rem; text-align: center; }
+        .section h2 span { color: var(--accent); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: border-color .2s;
+        }
+        .card:hover { border-color: var(--accent); }
+        .card h3 { margin-bottom: .5rem; color: var(--accent); }
+        .card p { color: var(--muted); font-size: .9rem; }
+        .card ul { margin-top: .75rem; padding-left: 1.25rem; color: var(--muted); font-size: .85rem; }
+        .card ul li { margin-bottom: .25rem; }
+
+        .code-block {
+            background: #010409;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: .85rem;
+            line-height: 1.5;
+        }
+        .code-block .comment { color: #8b949e; }
+        .code-block .key { color: #7ee787; }
+        .code-block .str { color: #a5d6ff; }
+        .code-block .num { color: #79c0ff; }
+
+        .matrix { overflow-x: auto; }
+        .matrix table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+        .matrix th, .matrix td { padding: .75rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .matrix th { color: var(--muted); font-weight: 600; }
+        .matrix td:first-child { font-weight: 600; }
+        .check { color: var(--accent2); }
+        .cross { color: var(--accent3); }
+
+        .integration {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+        .integration .col { flex: 1; min-width: 300px; }
+        .integration h3 { margin-bottom: .75rem; color: var(--accent2); }
+
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: .85rem;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="container">
+        <div class="logo">xpkit</div>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#capabilities">Capabilities</a>
+            <a href="#brownfield">Brownfield</a>
+            <a href="https://github.com/patrykkopycinski/xpkit">GitHub</a>
+        </div>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="container">
+        <h1>One Manifest.<br><span>Four Harnesses.</span></h1>
+        <p class="lead">
+            Write your plugin, skills, rules, and agents once in a single YAML manifest.
+            xpkit transpiles them into native artifacts for Cursor, Claude Code, Hermes, and pi.
+            No manual duplication. No drift.
+        </p>
+        <div class="badges">
+            <span class="badge badge-cursor">Cursor</span>
+            <span class="badge badge-claude">Claude Code</span>
+            <span class="badge badge-hermes">Hermes</span>
+            <span class="badge badge-pi">pi</span>
+        </div>
+        <div class="cta">
+            <a href="#quickstart" class="btn btn-primary">Get Started</a>
+            <a href="https://github.com/patrykkopycinski/xpkit" class="btn btn-secondary">View on GitHub</a>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="quickstart">
+    <div class="container">
+        <h2><span>xp-plugin.yaml</span> — your single source of truth</h2>
+        <div class="code-block">
+<span class="key">name</span>: <span class="str">security-product-gate</span><br>
+<span class="key">description</span>: <span class="str">Security product gate for Elastic Security</span><br>
+<span class="key">version</span>: <span class="str">1.0.0</span><br>
+<span class="key">license</span>: <span class="str">MIT</span><br>
+<br>
+<span class="key">skills</span>:<br>
+&nbsp;&nbsp;- <span class="key">name</span>: <span class="str">detection-rules</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">description</span>: <span class="str">Validate detection rules</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">content</span>: <span class="str">| ...</span><br>
+<br>
+<span class="key">rules</span>:<br>
+&nbsp;&nbsp;- <span class="key">name</span>: <span class="str">security-first</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">description</span>: <span class="str">Security-first practices</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">globs</span>: [<span class="str">"*"</span>]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">content</span>: <span class="str">| ...</span><br>
+<br>
+<span class="key">commands</span>:<br>
+&nbsp;&nbsp;- <span class="key">name</span>: <span class="str">/security-gate</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">description</span>: <span class="str">Run the security product gate</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">prompt</span>: <span class="str">| ...</span><br>
+<br>
+<span class="key">agents</span>:<br>
+&nbsp;&nbsp;- <span class="key">name</span>: <span class="str">security-reviewer</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">description</span>: <span class="str">Reviews security PRs</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">model</span>: <span class="str">sonnet</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">effort</span>: <span class="str">high</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">content</span>: <span class="str">| ...</span><br>
+<br>
+<span class="key">mcp_servers</span>:<br>
+&nbsp;&nbsp;- <span class="key">name</span>: <span class="str">kibana</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">command</span>: <span class="str">node</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">args</span>: [<span class="str">"mcp-server.js"</span>]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">env</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">KIBANA_URL</span>: <span class="str">"{{env.KIBANA_URL}}"</span><br>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="features">
+    <div class="container">
+        <h2>Why <span>xpkit</span>?</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>🔄 No Drift</h3>
+                <p>Every harness gets the same skills, rules, and agents. Change once, apply everywhere.</p>
+            </div>
+            <div class="card">
+                <h3>🧩 Native Experience</h3>
+                <p>Each harness receives files in its native format — .mdc for Cursor, SKILL.md for Hermes, .mjs for pi.</p>
+            </div>
+            <div class="card">
+                <h3>⏱️ Watch Mode</h3>
+                <p>Edit the manifest and see changes reflected across all four harnesses in real time.</p>
+            </div>
+            <div class="card">
+                <h3>🏗️ Brownfield Import</h3>
+                <p>Already have a plugin? Import from Cursor, Claude, or any directory and get a manifest automatically.</p>
+            </div>
+            <div class="card">
+                <h3>🔍 Diff Preview</h3>
+                <p>Preview exactly what will change before committing to your output directories.</p>
+            </div>
+            <div class="card">
+                <h3>✅ Validation</h3>
+                <p>Built-in schema validation catches errors before they reach any AI harness.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="capabilities">
+    <div class="container">
+        <h2>Capability <span>Matrix</span></h2>
+        <div class="matrix">
+            <table>
+                <thead>
+                    <tr><th>Capability</th><th>Cursor</th><th>Claude Code</th><th>Hermes</th><th>pi</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Skills</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+                    <tr><td>Rules</td><td class="check">✓</td><td class="check">✓ (output-styles)</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+                    <tr><td>Commands</td><td class="check">✓</td><td class="check">✓</td><td class="cross">✗</td><td class="check">✓ (.mjs)</td></tr>
+                    <tr><td>Agents</td><td class="check">✓</td><td class="check">✓</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+                    <tr><td>Hooks</td><td class="check">✓</td><td class="check">✓</td><td class="cross">✗</td><td class="check">✓ (.mjs)</td></tr>
+                    <tr><td>MCP Servers</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓ (install script)</td><td class="check">✓</td></tr>
+                    <tr><td>LSP Servers</td><td class="check">✓</td><td class="check">✓</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+                    <tr><td>Output Styles</td><td class="cross">✗</td><td class="check">✓</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+                    <tr><td>Monitors</td><td class="cross">✗</td><td class="check">✓ (experimental)</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+                    <tr><td>Themes</td><td class="cross">✗</td><td class="check">✓ (experimental)</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+                    <tr><td>Settings</td><td class="cross">✗</td><td class="check">✓</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+                    <tr><td>Binaries</td><td class="check">✓</td><td class="check">✓</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="brownfield">
+    <div class="container">
+        <h2>Start from <span>Brownfield</span></h2>
+        <div class="integration">
+            <div class="col">
+                <p>Already have a Cursor or Claude plugin? xpkit can import it and create a unified manifest in seconds.</p>
+                <div class="code-block" style="margin-top:1rem">
+<span class="comment"># Import an existing plugin directory</span><br>
+$ xpkit import ./elastic-cursor-plugin -o xp-plugin.yaml<br>
+<br>
+<span class="comment"># Then transpile to all harnesses</span><br>
+$ xpkit transpile xp-plugin.yaml -o out/<br>
+                </div>
+                <p style="margin-top:1rem;color:var(--muted);">
+                    Tested against real-world repos like <code>elastic-cursor-plugin</code> (49 skills, 10 rules, 17 commands)
+                    and <code>agent-skills-sandbox</code> (46 skills, 2 agents).
+                </p>
+            </div>
+            <div class="col">
+                <h3>Import from:</h3>
+                <ul style="color:var(--muted);margin-top:1rem">
+                    <li><strong>.cursor/</strong> — Rules, commands, skills, agents, MCP</li>
+                    <li><strong>.cursor-plugin/</strong> — Plugin metadata</li>
+                    <li><strong>.claude/skills/</strong> — Claude project skills</li>
+                    <li><strong>.github/agents/</strong> — GitHub agent definitions</li>
+                    <li><strong>.github/instructions/</strong> — Project instructions</li>
+                    <li><strong>mcp.json</strong> — MCP server configurations</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <h2>Installation</h2>
+        <div class="code-block">
+$ git clone https://github.com/patrykkopycinski/xpkit.git<br>
+$ cd xpkit<br>
+$ pip install -e ".[dev]"<br>
+<br>
+<span class="comment"># Scaffold a new plugin</span><br>
+$ xpkit init my-plugin<br>
+<br>
+<span class="comment"># Transpile</span><br>
+$ xpkit transpile my-plugin/xp-plugin.yaml -o out/<br>
+<br>
+<span class="comment"># Watch mode for development</span><br>
+$ xpkit watch my-plugin/xp-plugin.yaml -o out/<br>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <p>xpkit — MIT License — Built by Patryk Kopycinski</p>
+    </div>
+</footer>
+
+</body>
+</html>

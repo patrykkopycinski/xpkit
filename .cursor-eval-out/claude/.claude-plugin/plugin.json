@@ -1,0 +1,55 @@
+{
+  "name": "security-product-gate",
+  "displayName": "security-product-gate",
+  "version": "1.0.0",
+  "description": "Security product gate for Elastic Security. Validates detection rules, investigates alerts, hunts threats using Elastic Security and Osquery.\n",
+  "license": "Apache-2.0",
+  "keywords": [
+    "elastic",
+    "security",
+    "siem",
+    "detection-engineering",
+    "threat-hunting"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "security",
+    "siem",
+    "databases"
+  ],
+  "defaultEnabled": true,
+  "author": {
+    "name": "Elastic Security Team",
+    "email": "security@elastic.co",
+    "url": "https://github.com/elastic"
+  },
+  "homepage": "https://github.com/elastic/xpkit-security-gate",
+  "repository": "https://github.com/elastic/xpkit-security-gate",
+  "dependencies": [],
+  "userConfig": {
+    "es_url": {
+      "type": "string",
+      "title": "Elasticsearch URL",
+      "description": "Your Elasticsearch cluster URL",
+      "required": true
+    },
+    "es_api_key": {
+      "type": "string",
+      "title": "Elasticsearch API Key",
+      "description": "Base64-encoded API key",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "agents": "./agents/",
+  "hooks": "./hooks/hooks.json",
+  "lspServers": "./.lsp.json",
+  "outputStyles": "./output-styles/",
+  "experimental": {
+    "monitors": "./monitors/monitors.json",
+    "themes": "./themes/"
+  },
+  "settings": "./settings.json"
+}

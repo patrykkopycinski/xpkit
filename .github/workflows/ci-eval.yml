@@ -1,0 +1,165 @@
+name: CI Evals
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.yaml"
+      - "**.yml"
+      - "skills/**"
+      - "evals/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "**.yaml"
+      - "**.yml"
+      - "skills/**"
+      - "evals/**"
+  workflow_dispatch:
+
+jobs:
+  static-eval:
+    name: Static Evals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install xpkit
+        run: |
+          pip install -e ".[dev]"
+
+      - name: Run static evals
+        run: |
+          xpkit eval xp-plugin.yaml --format json -o static-eval-results.json
+          cat static-eval-results.json | jq '.summary'
+
+      - name: Upload eval results
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: static-eval-results.json
+
+      - name: Fail on eval failures
+        run: |
+          FAILED=$(cat static-eval-results.json | jq '.summary.failed')
+          if [ "$FAILED" -gt 0 ]; then
+            echo "❌ $FAILED eval tests failed"
+            cat static-eval-results.json | jq '.results[] | select(.passed == false)'
+            exit 1
+          fi
+          echo "✅ All eval tests passed"
+
+  transpile-validate:
+    name: Transpile + Validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install xpkit
+        run: |
+          pip install -e ".[dev]"
+
+      - name: Validate manifest
+        run: xpkit validate xp-plugin.yaml
+
+      - name: Transpile to all harnesses
+        run: |
+          xpkit transpile xp-plugin.yaml -o out --verbose
+
+      - name: Validate Node.js files
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check .mjs files
+        run: |
+          for f in out/pi/src/extensions/*.mjs; do
+            node --check "$f" || exit 1
+          done
+
+      - name: Upload transpiled artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: transpiled-artifacts
+          path: out/
+
+  coverage-matrix:
+    name: Coverage Matrix
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install xpkit
+        run: |
+          pip install -e ".[dev]"
+
+      - name: Generate coverage report
+        run: |
+          python3 << 'EOF'
+          import json
+          from pathlib import Path
+          import yaml
+
+          manifest = yaml.safe_load(Path("xp-plugin.yaml").read_text())
+
+          components = {
+              "skills": len(manifest.get("skills", [])),
+              "rules": len(manifest.get("rules", [])),
+              "commands": len(manifest.get("commands", [])),
+              "agents": len(manifest.get("agents", [])),
+              "hooks": len(manifest.get("hooks", [])),
+              "mcp_servers": len(manifest.get("mcp_servers", [])),
+              "evals": len(manifest.get("evals", {}).get("tests", [])),
+          }
+
+          # Check coverage: skills should have at least one eval per skill
+          skill_names = {s["name"] for s in manifest.get("skills", [])}
+          eval_targets = {t.get("target", "") for t in manifest.get("evals", {}).get("tests", [])}
+          uncovered = skill_names - eval_targets
+
+          print("## Coverage Matrix")
+          print()
+          print("| Component | Count |")
+          print("|-----------|-------|")
+          for k, v in components.items():
+              print(f"| {k} | {v} |")
+          print()
+
+          if uncovered:
+              print(f"⚠️ Skills without evals: {', '.join(uncovered)}")
+          else:
+              print("✅ All skills have eval coverage")
+
+          # Write badge data
+          total = len(skill_names)
+          covered = len(skill_names & eval_targets)
+          pct = (covered / total * 100) if total > 0 else 0
+
+          Path("coverage-badge.json").write_text(json.dumps({
+              "schemaVersion": 1,
+              "label": "eval coverage",
+              "message": f"{pct:.0f}%",
+              "color": "green" if pct >= 80 else "yellow" if pct >= 50 else "red"
+          }))
+          EOF
+
+      - name: Upload coverage badge data
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-badge
+          path: coverage-badge.json

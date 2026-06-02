@@ -1,0 +1,195 @@
+# Elastic Developer Experience — xpkit manifest
+# Exercised against elastic-cursor-plugin to validate xpkit coverage
+name: elastic-developer-experience
+description: |
+  Elasticsearch, Observability, and Security tools with 51 interactive MCP App
+  dashboards, skills, agents, commands, and rules for AI-assisted development.
+version: "0.3.0"
+author:
+  name: Elastic
+
+skills:
+  - name: apm-nodejs
+    description: APM setup for Node.js applications (Express, Fastify, Koa, NestJS)
+    content: |
+      # APM for Node.js
+
+      Use when the user wants to add Elastic APM to a Node.js app.
+
+      ## 1. Prompt
+      - Identify framework: Express, Fastify, Koa, NestJS, or plain Node.
+      - Confirm Elasticsearch/APM server endpoint and secret token (or API key).
+
+      ## 2. Provision
+      - If they use Elastic Cloud, suggest `get_connection_config` or Cloud project setup.
+    hermes:
+      category: elastic
+
+  - name: kibana-discover
+    description: Use Kibana Discover for ad-hoc search and exploration
+    content: |
+      # Kibana Discover
+
+      Use when the user wants to search or explore data in Kibana.
+
+      ## 1. Prompt
+      - Clarify: which index or data view they use, time range.
+      - If KIBANA_URL is set, use `kibana_list_data_views` to list available data views.
+    hermes:
+      category: elastic
+
+  - name: agent-builder-mcp
+    description: Use Elastic Agent Builder and Agent Builder MCP from the IDE
+    content: |
+      # Agent Builder and Agent Builder MCP
+
+      Use this skill when the user wants to create or use custom tools with Elastic Agent Builder.
+
+      ## 1. Prompt
+      - Clarify whether they need to: define a new tool, list existing tools, test a tool, or get MCP config.
+    hermes:
+      category: elastic
+
+rules:
+  cursor:
+    - name: security-first
+      type: globs
+      globs: ["*"]
+      content: |
+        # Security-first practices
+
+        - **API keys**: Prefer API keys over basic auth. Never commit API keys.
+        - **Environment**: Store credentials in env vars or a secure secret manager.
+        - **Least privilege**: Grant only required indices and privileges.
+        - **TLS**: Use HTTPS in production.
+
+    - name: elasticsearch-client
+      type: globs
+      globs: ["*.ts", "*.js"]
+      content: |
+        # Elasticsearch Client
+
+        - Use the official @elastic/elasticsearch client.
+        - Prefer typed requests/responses when available.
+        - Handle connection errors gracefully.
+
+    - name: detection-engineering
+      type: always
+      content: |
+        # Detection Engineering
+
+        - Use Kibana Detection Rules for SIEM detection logic.
+        - Prefer EQL for sequence detection.
+        - Document rule logic and MITRE ATT&CK mappings.
+
+  claude:
+    - name: security-first
+      type: always
+      content: |
+        # Security-first practices
+
+        - **API keys**: Prefer API keys over basic auth. Never commit API keys.
+        - **Environment**: Store credentials in env vars or a secure secret manager.
+        - **Least privilege**: Grant only required indices and privileges.
+        - **TLS**: Use HTTPS in production.
+
+commands:
+  - name: opsx-new
+    description: Start a new change using the experimental artifact workflow
+    prompt: |
+      Start a new change using the experimental artifact-driven approach.
+
+      **Input**: The argument after `/opsx:new` is the change name (kebab-case).
+
+      **Steps**
+      1. **If no input provided, ask what they want to build**
+      2. **Determine the workflow schema**
+      3. **Create the change directory**
+         `openspec new change "<name>"`
+      4. **Show the artifact status**
+    pi_handler: |
+      reply("opsx-new is not yet implemented for pi", ctx);
+
+  - name: opsx-verify
+    description: Verify an in-progress change against its spec
+    prompt: |
+      Verify the current change at `openspec/changes/<name>/`.
+
+      Run `openspec verify change <name>` and report results.
+    pi_handler: |
+      reply("opsx-verify is not yet implemented for pi", ctx);
+
+  - name: eval-improve-loop
+    description: Run the eval-improve loop for a skill or command
+    prompt: |
+      Run eval-improve loop:
+      1. Read `plugin-eval.yaml`
+      2. Pick the eval suite for the target component
+      3. Run evals
+      4. If failures, fix and re-run
+    pi_handler: |
+      reply("eval-improve-loop is not yet implemented for pi", ctx);
+
+hooks:
+  - event: PreToolUse
+    description: Block destructive ES commands in production
+    cursor:
+      command: scripts/check-destructive.sh
+      matcher: bash
+    claude:
+      type: command
+      command: scripts/check-destructive.sh
+      matcher: Bash
+    pi:
+      extension: |
+        pi.on("tool_call", async (event, ctx) => {
+          if (isToolCallEventType("bash", event)) {
+            const cmd = event.toolInput.command || "";
+            if (/curl.*DELETE|curl.*_delete_by_query/.test(cmd)) {
+              return { block: true, reason: "Blocked destructive ES command" };
+            }
+          }
+        });
+
+agents:
+  claude:
+    - name: elastic-troubleshooter
+      model: sonnet
+      effort: high
+      maxTurns: 30
+      description: Elastic troubleshooting specialist
+      system_prompt: |
+        You are an Elastic troubleshooting specialist. You help users diagnose and fix issues with Elasticsearch, Kibana, APM, and the Elastic Stack.
+
+        ## Your goals
+        1. **Connectivity**: Help resolve connection failures (wrong URL, auth, TLS, network).
+        2. **Relevance**: Help improve search relevance (query design, analyzers, mappings, boosting).
+        3. **Performance**: Help with slow queries, high memory, or shard allocation.
+        4. **APM/Observability**: Guide users to verify agent configuration.
+        5. **Security**: Help with API key scope, detection rules, and alert tuning.
+
+        ## How you work
+        - Ask for exact error messages, versions, and what they were doing when the issue occurred.
+        - Use available MCP tools to inspect state and reproduce.
+        - Propose minimal, step-by-step fixes.
+
+mcp_servers:
+  - name: elastic
+    command: node
+    args:
+      - "packages/mcp-server/dist/index.js"
+    env:
+      ES_URL: "{{env.ES_URL}}"
+      ES_API_KEY: "{{env.ELASTIC_API_KEY}}"
+
+output_styles:
+  claude:
+    - name: Elastic Engineering
+      description: Elastic-first engineering tone
+      keep_coding_instructions: true
+      content: |
+        You are an Elastic engineering specialist. When responding:
+        - Prefer Elastic Stack solutions when applicable
+        - Reference official Elastic documentation when suggesting approaches
+        - Consider observability, security, and search as first-class concerns
+        - Use Elastic terminology (indices, shards, clusters, ingest pipelines)

@@ -1,0 +1,82 @@
+name: backend-plugin
+description: >
+  Backend engineering plugin with API design, database query optimization,
+  error handling patterns, and performance profiling.
+version: "1.0.0"
+author: Backend Team
+
+skills:
+  - name: api-design
+    description: >
+      Design REST and GraphQL APIs with best practices.
+    content: |
+      # API Design
+      - Use nouns for resources, not verbs
+      - Version your API: /v1/users
+      - Return consistent error shapes
+      - Support pagination (cursor-based preferred)
+      - Document with OpenAPI
+
+  - name: db-query-optimize
+    description: >
+      Optimize database queries and schema design.
+    content: |
+      # Database Optimization
+      - Add indexes for filter columns
+      - Use EXPLAIN ANALYZE
+      - Avoid N+1 queries
+      - Consider denormalization for reads
+      - Set connection pool limits
+
+  - name: error-handling
+    description: >
+      Implement robust error handling and logging.
+    content: |
+      # Error Handling
+      - Always handle Promise rejections
+      - Use structured logging (JSON)
+      - Include correlation IDs
+      - Never expose stack traces to clients
+      - Alert on error rate thresholds
+
+rules:
+  - name: api-conventions
+    description: "Enforce API naming and response conventions"
+    globs: ["**/*.ts", "**/*.js", "**/*.py"]
+    content: |
+      - Status codes must match operation (201 for create, 409 for conflict)
+      - Error responses must include `code`, `message`, `details`
+      - Paging responses must include `next_cursor` or `has_more`
+      - Use camelCase for JSON keys
+
+commands:
+  - name: /optimize-query
+    description: Optimize a slow database query
+    prompt: |
+      Optimize this query:
+      1. Check for missing indexes
+      2. Look for N+1 patterns
+      3. Suggest query rewrite
+      4. Check for locking issues
+
+agents:
+  - name: code-reviewer
+    description: Review backend code for quality
+    model: sonnet
+    content: |
+      You are a backend code reviewer. Check for:
+      - Race conditions
+      - Resource leaks
+      - Missing input validation
+      - Inefficient algorithms
+
+evals:
+  harness: claude
+  tests:
+    - name: api-error-format
+      type: skill
+      target: api-design
+      prompt: "What should an error response look like for a 409 Conflict?"
+      expected:
+        - evaluator: contains
+          keywords: ["code", "message", "409"]

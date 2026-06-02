@@ -1,0 +1,8 @@
+[
+  {
+    "name": "es-health",
+    "command": "curl -s ${ES_URL}/_cluster/health | jq -r '.status'",
+    "description": "Elasticsearch cluster health status",
+    "when": "always"
+  }
+]

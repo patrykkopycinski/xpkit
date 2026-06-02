@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "type": "command",
+        "command": "scripts/check-destructive.sh",
+        "matcher": "Write|Edit"
+      }
+    ],
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "scripts/welcome.sh",
+        "matcher": ""
+      }
+    ]
+  }
+}

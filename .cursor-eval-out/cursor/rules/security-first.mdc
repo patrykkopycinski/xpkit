@@ -1,0 +1,15 @@
+---
+description: Always apply security-first practices when working with Elasticsearch and API keys
+globs: ['*']
+---
+
+# Security-first practices
+
+- Never hardcode credentials in code. Use environment variables or a secrets manager.
+- Rotate API keys regularly. Set short expiration times.
+- Prefer API keys over username/password for service accounts.
+- Validate TLS certificates. Do not disable certificate verification in production.
+- Scope API keys to the minimum required privileges (index patterns, operations).
+- Log and audit all API key creations and usages.
+- Use dedicated API keys per application/component, not shared keys.
+

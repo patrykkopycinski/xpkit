@@ -1,0 +1,99 @@
+name: security-plugin
+description: >
+  Security-focused plugin with detection rule validation, alert investigation,
+  threat hunting, and safety guards.
+version: "1.0.0"
+author: Security Team
+
+skills:
+  - name: detection-rule-review
+    description: >
+      Review and validate security detection rules against MITRE ATT&CK mapping.
+    content: |
+      # Detection Rule Review
+      
+      When reviewing a detection rule:
+      1. Validate KQL/ESQL syntax
+      2. Check MITRE ATT&CK mapping exists
+      3. Ensure risk score is appropriate
+      4. Verify rule is not too noisy
+      5. Add false-positive guidance
+
+  - name: alert-investigation
+    description: >
+      Investigate security alerts by querying documents and pivoting to events.
+    content: |
+      # Alert Investigation
+      
+      When investigating an alert:
+      1. Get alert document
+      2. Pivot to source events
+      3. Enrich with host/user context
+      4. Build a timeline
+      5. Recommend a response
+
+  - name: threat-hunting
+    description: >
+      Hunt for threats using behavioral indicators and anomaly detection.
+    content: |
+      # Threat Hunting
+      
+      When hunting for threats:
+      1. Define the hypothesis
+      2. Build the ESQL query
+      3. Analyze results
+      4. Pivot on anomalies
+      5. Document findings
+
+rules:
+  - name: security-first
+    description: "Apply security-first practices when generating code or configs"
+    globs: ["*"]
+    content: |
+      - Validate all inputs
+      - Use parameterized queries
+      - Never log secrets
+      - Apply least privilege
+      - Prefer read-only operations
+
+commands:
+  - name: /validate-rule
+    description: Validate a detection rule for schema compliance
+    prompt: |
+      Validate this detection rule for:
+      1. Schema compliance
+      2. KQL/ESQL syntax
+      3. MITRE mapping
+      4. Risk score appropriateness
+      5. False-positive guidance
+
+agents:
+  - name: security-reviewer
+    description: Review code and configs for security issues
+    model: sonnet
+    content: |
+      You are a security code reviewer. Focus on:
+      - Injection vulnerabilities
+      - Insecure defaults
+      - Missing authZ checks
+      - Secret exposure
+
+hooks:
+  - event: before_agent_start
+    script: |
+      # Safety reminder
+      echo "Security context active."
+
+evals:
+  harness: claude
+  tests:
+    - name: detection-rule-sanity
+      type: skill
+      target: detection-rule-review
+      prompt: "Write a detection rule for powershell.exe with MITRE T1059"
+      expected:
+        - evaluator: contains
+          keywords: ["MITRE", "T1059", "powershell"]
+        - evaluator: llm_judge
+          criteria: "Is the rule well-structured with proper syntax?"
+          threshold: 0.7

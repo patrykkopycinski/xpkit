@@ -1,0 +1,407 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://xpkit.io/schema/xp-plugin-v1.json",
+  "title": "xpkit Plugin Manifest",
+  "description": "Schema for xpkit cross-platform plugin manifests",
+  "type": "object",
+  "required": ["name", "description"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Plugin slug (kebab-case)",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "displayName": {
+      "type": "string",
+      "description": "Human-readable plugin name"
+    },
+    "description": {
+      "type": "string",
+      "description": "Short description of what the plugin does",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "description": "Semantic version",
+      "default": "0.1.0"
+    },
+    "author": {
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "email": { "type": "string", "format": "email" },
+            "url": { "type": "string", "format": "uri" }
+          }
+        }
+      ]
+    },
+    "license": {
+      "type": "string",
+      "description": "SPDX license identifier"
+    },
+    "keywords": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "category": {
+      "type": "string",
+      "description": "Plugin category"
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri"
+    },
+    "repository": {
+      "type": "string",
+      "format": "uri"
+    },
+    "defaultEnabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "dependencies": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Plugin dependency IDs"
+    },
+    "userConfig": {
+      "type": "object",
+      "description": "User-configurable settings schema"
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/skill"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/rule"
+      }
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/command"
+      }
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/agent"
+      }
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/hook"
+      }
+    },
+    "mcp_servers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/mcpServer"
+      }
+    },
+    "output_styles": {
+      "type": "object",
+      "properties": {
+        "claude": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/outputStyle"
+          }
+        }
+      }
+    },
+    "lsp_servers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/lspServer"
+      }
+    },
+    "monitors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/monitor"
+      }
+    },
+    "themes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/theme"
+      }
+    },
+    "settings": {
+      "type": "object",
+      "description": "Agent settings (Claude Code experimental)"
+    },
+    "bin": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/binScript"
+      }
+    },
+    "pi": {
+      "type": "object",
+      "properties": {
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/piExtension"
+          }
+        }
+      }
+    },
+    "evals": {
+      "type": "object",
+      "properties": {
+        "harness": {
+          "type": "string",
+          "enum": ["cursor", "claude", "hermes", "pi"]
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/evalTest"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "skill": {
+      "type": "object",
+      "required": ["name", "description", "content"],
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string", "minLength": 20 },
+        "content": { "type": "string" },
+        "category": { "type": "string" },
+        "version": { "type": "string" },
+        "visibility": {
+          "type": "string",
+          "enum": ["internal", "public"]
+        },
+        "references": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Paths to reference files"
+        },
+        "scripts": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Paths to executable scripts"
+        },
+        "assets": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Paths to static assets"
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": ["name", "content"],
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "globs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "alwaysApply": { "type": "boolean" },
+        "content": { "type": "string" }
+      }
+    },
+    "command": {
+      "type": "object",
+      "required": ["name", "description", "prompt"],
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "prompt": { "type": "string" },
+        "id": { "type": "string" },
+        "category": { "type": "string" },
+        "icon": { "type": "string" },
+        "shortcut": { "type": "string" },
+        "pi_handler": { "type": "string" }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "required": ["name", "description", "content"],
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "model": { "type": "string" },
+        "content": { "type": "string" },
+        "system_prompt": { "type": "string" },
+        "tools": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "disallowedTools": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "skills": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "memory": { "type": "boolean" },
+        "background": { "type": "boolean" },
+        "isolation": { "type": "string", "enum": ["process", "thread", "none"] }
+      }
+    },
+    "hook": {
+      "type": "object",
+      "required": ["event", "script"],
+      "properties": {
+        "event": {
+          "type": "string",
+          "enum": ["before_agent_start", "after_agent_end", "user_bash", "tool_call"]
+        },
+        "script": { "type": "string" },
+        "enabled": { "type": "boolean", "default": true }
+      }
+    },
+    "mcpServer": {
+      "type": "object",
+      "required": ["name", "command"],
+      "properties": {
+        "name": { "type": "string" },
+        "command": { "type": "string" },
+        "args": { "type": "array", "items": { "type": "string" } },
+        "env": { "type": "object" },
+        "type": {
+          "type": "string",
+          "enum": ["command", "sse"]
+        },
+        "url": { "type": "string" }
+      }
+    },
+    "outputStyle": {
+      "type": "object",
+      "required": ["name", "description", "content"],
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "content": { "type": "string" },
+        "keepCodingInstructions": { "type": "boolean" },
+        "forceForPlugin": { "type": "boolean" }
+      }
+    },
+    "lspServer": {
+      "type": "object",
+      "required": ["name", "command"],
+      "properties": {
+        "name": { "type": "string" },
+        "command": { "type": "string" },
+        "args": { "type": "array", "items": { "type": "string" } },
+        "languageId": { "type": "string" },
+        "extensionToLanguage": { "type": "object" }
+      }
+    },
+    "monitor": {
+      "type": "object",
+      "required": ["name", "command", "description"],
+      "properties": {
+        "name": { "type": "string" },
+        "command": { "type": "string" },
+        "description": { "type": "string" },
+        "when": {
+          "type": "string",
+          "enum": ["always", "on-error", "on-start"]
+        }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "required": ["name", "base"],
+      "properties": {
+        "name": { "type": "string" },
+        "base": { "type": "string", "enum": ["dark", "light"] },
+        "overrides": { "type": "object" }
+      }
+    },
+    "binScript": {
+      "type": "object",
+      "required": ["name", "content"],
+      "properties": {
+        "name": { "type": "string" },
+        "content": { "type": "string" },
+        "executable": { "type": "boolean", "default": true }
+      }
+    },
+    "piExtension": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "description": { "type": "string" },
+              "handler": { "type": "string" }
+            }
+          }
+        },
+        "hooks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": { "type": "string" },
+              "handler": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "evalTest": {
+      "type": "object",
+      "required": ["name", "type", "prompt", "expected"],
+      "properties": {
+        "name": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["skill", "rule", "agent", "command"]
+        },
+        "target": { "type": "string" },
+        "prompt": { "type": "string" },
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "evaluator": {
+                "type": "string",
+                "enum": ["contains", "not_contains", "regex", "llm_judge", "length"]
+              },
+              "keywords": { "type": "array", "items": { "type": "string" } },
+              "pattern": { "type": "string" },
+              "criteria": { "type": "string" },
+              "threshold": { "type": "number" },
+              "min": { "type": "integer" },
+              "max": { "type": "integer" }
+            },
+            "required": ["evaluator"]
+          }
+        }
+      }
+    }
+  }
+}

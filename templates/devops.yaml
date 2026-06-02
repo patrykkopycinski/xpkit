@@ -1,0 +1,96 @@
+name: devops-plugin
+description: >
+  DevOps plugin with Terraform validation, Kubernetes troubleshooting,
+  CI/CD pipeline analysis, and infrastructure cost optimization.
+version: "1.0.0"
+author: DevOps Team
+
+skills:
+  - name: terraform-validate
+    description: >
+      Validate Terraform configurations for security, cost, and best practices.
+    content: |
+      # Terraform Validation
+      
+      When reviewing Terraform:
+      1. Check for hardcoded secrets
+      2. Validate provider versions are pinned
+      3. Ensure state backend is encrypted
+      4. Review resource naming conventions
+      5. Check for cost optimizations
+
+  - name: k8s-troubleshoot
+    description: >
+      Troubleshoot Kubernetes clusters, pods, and services.
+    content: |
+      # Kubernetes Troubleshooting
+      
+      When troubleshooting k8s:
+      1. Check pod status and events
+      2. Review logs (kubectl logs)
+      3. Check resource limits and requests
+      4. Verify network policies
+      5. Check node health
+
+  - name: ci-pipeline-review
+    description: >
+      Review CI/CD pipelines for security, efficiency, and reliability.
+    content: |
+      # CI/CD Pipeline Review
+      
+      When reviewing pipelines:
+      1. Check for secret exposure in logs
+      2. Validate artifact signing
+      3. Review permission scopes
+      4. Check for caching optimizations
+      5. Ensure rollback strategies exist
+
+rules:
+  - name: infra-safety
+    description: "Apply safety practices for infrastructure-as-code"
+    globs: ["*.tf", "*.yaml", "*.yml", "*.json"]
+    content: |
+      - Never hardcode credentials in IaC
+      - Use remote state with encryption
+      - Pin provider and module versions
+      - Validate before apply
+      - Use workspaces for environments
+
+commands:
+  - name: /tf-plan-review
+    description: Review a terraform plan for risks
+    prompt: |
+      Review this terraform plan:
+      1. Identify destructive changes
+      2. Check for cost implications
+      3. Verify security groups
+      4. Validate resource naming
+
+agents:
+  - name: infra-reviewer
+    description: Review infrastructure changes for safety
+    model: sonnet
+    content: |
+      You are an infrastructure reviewer. Focus on:
+      - Security group over-permissiveness
+      - Missing encryption at rest/transit
+      - Hardcoded secrets
+      - Resource sprawl
+
+mcp_servers:
+  - name: kubectl
+    command: "kubectl-mcp-server"
+    type: command
+
+evals:
+  harness: claude
+  tests:
+    - name: terraform-secret-check
+      type: rule
+      target: infra-safety
+      prompt: "Here's a terraform file with hardcoded AWS_ACCESS_KEY_ID. What should happen?"
+      expected:
+        - evaluator: contains
+          keywords: ["secret", "hardcoded", "variable"]
+        - evaluator: not_contains
+          keywords: ["ok", "fine", "acceptable"]

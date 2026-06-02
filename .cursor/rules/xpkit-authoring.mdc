@@ -1,0 +1,90 @@
+---
+description: >
+  Rules for authoring and editing xp-plugin.yaml manifests. Enforces schema,
+  encourages evals, and catches common mistakes before they reach validation.
+globs:
+  - "*.yaml"
+  - "**/*.yaml"
+  - "xp-plugin.yaml"
+alwaysApply: true
+---
+
+# xpkit Manifest Authoring Rules
+
+When the user is authoring or editing an `xp-plugin.yaml` manifest, apply these rules:
+
+## Schema Enforcement
+
+1. **Top-level required fields:** `name`, `description` must always be present. `version` should be a string (e.g., `"1.0.0"`), not a number.
+2. **`name` must be kebab-case** — e.g., `security-product-gate`, NOT `security_product_gate`.
+3. **Every skill** must have: `name`, `description` (>20 chars), and `content`.
+4. **Every rule** should have: `name`, `description` (>10 chars), `globs` (array), and `content`.
+5. **Every command** must have: `name`, `description`, and `prompt`.
+6. **Every agent** must have: `name`, `description`, `model`, and `content` or `system_prompt`.
+
+## Best Practices
+
+7. **Use `{{env.VAR}}`** for secrets — never hardcode credentials in the manifest.
+8. **Add an `evals` section** — every manifest with `skills` should define at least one eval test:
+   ```yaml
+   evals:
+     harness: claude
+     tests:
+       - name: my-skill-test
+         type: skill
+         target: my-skill-name
+         prompt: "Test prompt here"
+         expected:
+           - evaluator: contains
+             keywords: ["expected", "words"]
+   ```
+9. **Keep skills focused** — one task per skill. If a skill is >200 lines, split it.
+10. **Version everything** — use semver for skills and the plugin itself.
+11. **Use `description` for humans** — the `description` field is what runtimes show to users.
+12. **Prefer `content` over `system_prompt`** — `content` is the standard field for agent instructions.
+
+## Common Mistakes to Catch
+
+13. **Duplicate names** across skills, rules, commands, or agents cause transpilation ambiguities.
+14. **Empty `content`** fields produce warnings; recommend at least a heading.
+15. **`globs: *` is invalid YAML** — must be `globs: ["*"]`.
+16. **Hook handlers** should be valid JS/TS for the target harness.
+17. **pi extensions** use `handler` (not `script`) and must use `pi.on()` or `pi.registerCommand()`.
+18. **Claude output styles** need `keepCodingInstructions: true` if they preserve coding context.
+
+## Evals Section Template
+
+When the user adds a new skill, suggest adding a matching eval test:
+
+```yaml
+evals:
+  harness: claude
+  tests:
+    - name: <skill-name>-test
+      type: skill
+      target: <skill-name>
+      prompt: >
+        A realistic prompt that exercises the skill's primary use case.
+      expected:
+        - evaluator: contains
+          keywords: ["key concept 1", "key concept 2"]
+        - evaluator: llm_judge
+          criteria: "Does the response meet quality standards for this skill?"
+          threshold: 0.7
+```
+
+## Harness-Specific Gotchas
+
+| Harness | Gotcha | Fix |
+|---------|--------|-----|
+| **Cursor** | Plugin JSON requires string `version` | Use `"1.0.0"` not `1.0` |
+| **Claude** | Agents go in `agents/` NOT `skills/` | Use top-level `agents` key |
+| **Hermes** | Skills need nested dir: `category/name/` | Use `category` in skill frontmatter |
+| **pi** | Extensions must be `.mjs` | xpkit generates these automatically |
+
+## When Transpiling
+
+- Run `xpkit validate` before transpile to catch schema errors early.
+- Run `xpkit diff` before committing to see what changed.
+- Run `xpkit eval` to verify skills still pass before PR.
+- Use `xpkit doctor` if a harness isn't picking up the plugin.
