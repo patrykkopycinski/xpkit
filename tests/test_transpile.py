@@ -343,3 +343,190 @@ def test_colors() -> None:
     assert C.ok("test").startswith(C.GREEN)
     assert C.err("test").startswith(C.RED)
     assert C.warn("test").startswith(C.YELLOW)
+
+
+# ── Eval tests ──────────────────────────────────────────────────────────────
+
+from xpkit.eval import EvalReport, EvalResult, run_eval
+
+
+def test_eval_static_checks() -> None:
+    """Test that static eval checks run correctly."""
+    manifest = {
+        "name": "eval-test-plugin",
+        "description": "Plugin with eval tests",
+        "version": "0.1.0",
+        "skills": [
+            {
+                "name": "test-skill",
+                "description": "A test skill for evaluation purposes here",
+                "content": "# Test Skill\n\nInstructions here.",
+            }
+        ],
+    }
+
+    report = run_eval(manifest)
+    assert report.manifest_name == "eval-test-plugin"
+    assert len(report.results) > 0
+    completeness = next((r for r in report.results if r.name == "manifest_completeness"), None)
+    assert completeness is not None
+    assert completeness.passed
+
+
+def test_eval_report_json() -> None:
+    """Test EvalReport to JSON serialization."""
+    report = EvalReport(
+        manifest_name="test",
+        harness="cursor",
+        run_id="test-run",
+    )
+    report.add(EvalResult(
+        name="t1",
+        passed=True,
+        score=1.0,
+        details="All good",
+    ))
+    report.add(EvalResult(
+        name="t2",
+        passed=False,
+        score=0.5,
+        details="Failed",
+    ))
+
+    data = report.to_dict()
+    assert data["manifest"] == "test"
+    assert len(data["results"]) == 2
+    assert data["results"][0]["passed"] is True
+    assert data["results"][1]["passed"] is False
+    assert data["summary"]["passed"] == 1
+    assert data["summary"]["failed"] == 1
+
+    json_str = report.to_json()
+    assert '"manifest": "test"' in json_str
+
+
+def test_eval_report_markdown() -> None:
+    """Test EvalReport to Markdown generation."""
+    report = EvalReport(
+        manifest_name="test",
+        harness="cursor",
+        run_id="test-run",
+    )
+    report.add(EvalResult(
+        name="t1",
+        passed=True,
+        score=1.0,
+        details="All good",
+    ))
+
+    md = report.to_markdown()
+    assert "# Eval Report: test" in md
+    assert "t1" in md
+    assert "PASS" in md
+
+
+def test_eval_report_html() -> None:
+    """Test EvalReport to HTML generation."""
+    report = EvalReport(
+        manifest_name="test",
+        harness="cursor",
+        run_id="test-run",
+    )
+    report.add(EvalResult(
+        name="t1",
+        passed=True,
+        score=1.0,
+        details="All good",
+    ))
+    report.add(EvalResult(
+        name="t2",
+        passed=False,
+        score=0.0,
+        details="Nope",
+    ))
+
+    html = report.to_html()
+    assert "<html" in html
+    assert "Eval Report" in html
+    assert "test" in html
+    assert "PASS" in html
+    assert "FAIL" in html
+    assert "Score:" in html
+
+
+def test_eval_with_semantic_tests() -> None:
+    """Test eval with semantic test definitions in manifest."""
+    manifest = {
+        "name": "semantic-test",
+        "description": "Test",
+        "skills": [
+            {
+                "name": "hello-skill",
+                "description": "A hello skill for testing evals",
+                "content": "Say hello and be friendly.",
+            }
+        ],
+        "evals": {
+            "harness": "claude",
+            "tests": [
+                {
+                    "name": "contains-test",
+                    "type": "skill",
+                    "target": "hello-skill",
+                    "prompt": "Greet me",
+                    "expected": [
+                        {"evaluator": "contains", "keywords": ["hello"]},
+                    ],
+                },
+            ],
+        },
+    }
+
+    report = run_eval(manifest)
+    semantic = [r for r in report.results if r.name.startswith("semantic:")]
+    assert len(semantic) == 1
+    assert semantic[0].name == "semantic:contains-test"
+    assert isinstance(semantic[0].passed, bool)
+
+
+def test_eval_result_counts() -> None:
+    """Test EvalReport passed/failed count properties."""
+    report = EvalReport("test", "cursor")
+    report.add(EvalResult("r1", passed=True))
+    report.add(EvalResult("r2", passed=True))
+    report.add(EvalResult("r3", passed=False))
+
+    assert report.passed_count == 2
+    assert report.failed_count == 1
+
+
+# ── Doctor tests ─────────────────────────────────────────────────────────────
+
+from xpkit.doctor import run_doctor
+import json
+
+
+def test_doctor_runs() -> None:
+    """Test doctor module can be imported and produces output."""
+    results = run_doctor()
+    assert isinstance(results, dict)
+    assert "xpkit" in results
+    assert "cursor" in results
+    assert "claude" in results
+    assert "hermes" in results
+    assert "pi" in results
+
+    for section_name, checks in results.items():
+        assert isinstance(checks, list)
+        for check in checks:
+            assert "check" in check
+            assert "ok" in check
+            assert "message" in check
+
+
+def test_doctor_json_serializable() -> None:
+    """Verify doctor output can be rendered as JSON."""
+    results = run_doctor()
+    json_str = json.dumps(results, default=str)
+    assert "xpkit" in json_str
+    assert "cursor" in json_str

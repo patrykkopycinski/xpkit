@@ -329,6 +329,27 @@ Tested against:
 
 ---
 
+## Doctor
+
+Check system readiness for all harnesses before you start:
+
+```bash
+xpkit doctor
+```
+
+Reports:
+- Python version and install path
+- Node.js version and install path
+- xpkit installation status
+- Cursor IDE detected?
+- Claude Code CLI detected?
+- Hermes CLI detected?
+- pi CLI detected?
+
+Use this in CI or onboarding docs to verify prerequisites.
+
+---
+
 ## Eval Framework
 
 xpkit includes a built-in eval framework to test your skills, rules, and agents.
